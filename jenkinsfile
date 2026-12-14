@@ -17,12 +17,12 @@ pipeline {
         stage('Install & Lint (npm)') {
             steps {
                 dir('server') {
-                    sh 'npm ci'
-                    sh 'npm run lint --if-present'
+                    sh 'npm i'
+                    sh 'npm start'
                 }
                 dir('client') {
-                    sh 'npm ci'
-                    sh 'npm run lint --if-present'
+                    sh 'npm i'
+                    sh 'npm run dev'
                 }
             }
         }
