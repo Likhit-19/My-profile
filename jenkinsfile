@@ -17,8 +17,8 @@ pipeline {
         stage('Install & Verify (npm)') {
             steps {
                 sh '''
-                    docker run --rm -v "$WORKSPACE/server":/app -w /app node:20-alpine sh -c "npm install && npm run lint --if-present"
-                    docker run --rm -v "$WORKSPACE/client":/app -w /app node:20-alpine sh -c "npm install && npm run build --if-present"
+                    docker run --rm -v "$WORKSPACE/server":/app -w /app node:20-alpine sh -c "rm -rf node_modules && npm install && npm run lint --if-present"
+                    docker run --rm -v "$WORKSPACE/client":/app -w /app node:20-alpine sh -c "rm -rf node_modules && npm install && chmod -R +x node_modules/.bin && npm run build --if-present"
                 '''
             }
         }
