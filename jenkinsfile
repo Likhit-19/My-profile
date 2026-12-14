@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKERHUB_CREDENTIALS = credentials('DockerHub')
+        DOCKERHUB_CREDENTIALS = credentials('7d92b001-2acd-46b6-9458-066d61092747')
         SERVER_IMAGE = 'likhit03/portfolio-server'
         CLIENT_IMAGE = 'likhit03/portfolio-client'
     }
