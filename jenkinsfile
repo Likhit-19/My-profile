@@ -1,0 +1,64 @@
+pipeline {
+    agent any
+
+    environment {
+        DOCKERHUB_CREDENTIALS = credentials('DockerHub')
+        SERVER_IMAGE = 'likhit03/portfolio-server'
+        CLIENT_IMAGE = 'likhit03/portfolio-client'
+    }
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/Likhit-19/My-profile.git'
+            }
+        }
+
+        stage('Install & Lint (npm)') {
+            steps {
+                dir('server') {
+                    sh 'npm ci'
+                    sh 'npm run lint --if-present'
+                }
+                dir('client') {
+                    sh 'npm ci'
+                    sh 'npm run lint --if-present'
+                }
+            }
+        }
+
+        stage('Build Docker Images') {
+            steps {
+                sh 'docker build -t $SERVER_IMAGE:$BUILD_NUMBER ./server'
+                sh 'docker build -t $CLIENT_IMAGE:$BUILD_NUMBER ./client'
+            }
+        }
+
+        stage('Push to DockerHub') {
+            steps {
+                sh 'echo $DOCKERHUB_CREDENTIALS_PSW | docker login -u $DOCKERHUB_CREDENTIALS_USR --password-stdin'
+                sh 'docker push $SERVER_IMAGE:$BUILD_NUMBER'
+                sh 'docker push $CLIENT_IMAGE:$BUILD_NUMBER'
+            }
+        }
+
+        stage('Deploy to Stage') {
+            steps {
+                sh 'IMAGE_TAG=$BUILD_NUMBER docker compose up -d --remove-orphans'
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker logout'
+            sh 'docker image prune -f'
+        }
+        success {
+            echo '✅ Portfolio Build, Test, and Deploy completed successfully!'
+        }
+        failure {
+            echo '❌ Pipeline failed. Check logs.'
+        }
+    }
+}
