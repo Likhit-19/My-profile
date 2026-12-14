@@ -14,16 +14,12 @@ pipeline {
             }
         }
 
-        stage('Install & Lint (npm)') {
+        stage('Install & Verify (npm)') {
             steps {
-                dir('server') {
-                    sh 'npm i'
-                    sh 'npm start'
-                }
-                dir('client') {
-                    sh 'npm i'
-                    sh 'npm run dev'
-                }
+                sh '''
+                    docker run --rm -v "$WORKSPACE/server":/app -w /app node:20-alpine sh -c "npm install && npm run lint --if-present"
+                    docker run --rm -v "$WORKSPACE/client":/app -w /app node:20-alpine sh -c "npm install && npm run build --if-present"
+                '''
             }
         }
 
