@@ -1,4 +1,3 @@
-#this is test docker
 services:
   mongo:
     image: mongo:8.0
